@@ -1,3 +1,4 @@
 -y ./src/
+-y ./src/helpers
 -y ./src/functional_unit
 -y ./src/functional_unit/port
