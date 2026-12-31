@@ -26,16 +26,38 @@ module ifetch_fu #(
     output logic [ADDR_WIDTH-1:0] read_addr_busses   [0:N-1],  
     output logic [ADDR_WIDTH-1:0] write_addr_busses  [0:N-1],
     output logic [1:0]            condition_flags    [0:N-1],
-    output logic                  squash_line
+    output logic                  squash_line,
+
+    input  wire  [WIDTH-1:0]      config_write_data,
+    input  wire                   config_write_valid
 );
 
-    logic [64-1:0] instruction_mem [0:8191];
-
-    logic [12:0] pc;
-    logic [12:0] next_pc;
+    logic [9:0] pc;
+    logic [9:0] next_pc;
 
     logic [WIDTH-1:0] pc_trigger;
     logic             pc_triggered;
+
+    ram_1024x32_1P_simple instruction_mem_low_inst (
+        .clk(clk),
+        .rst_n(rst_n),
+        .ADDR(next_pc),
+        .REN(1),
+        .RDATA(instr_group[31:0]),
+        .WEN(config_write_valid),
+        .WDATA(config_write_data)
+    );
+
+    ram_1024x32_1P_simple instruction_mem_high_inst (
+        .clk(clk),
+        .rst_n(rst_n),
+        .ADDR(next_pc),
+        .REN(1),
+        .RDATA(instr_group[63:32]),
+        .WEN(config_write_valid),
+        .WDATA(config_write_data)
+    );
+
     in_port #(
         .N(IN_N),
         .WIDTH(WIDTH),
@@ -92,16 +114,16 @@ module ifetch_fu #(
 
     always_comb begin
         if (pc_triggered)
-            next_pc = 13'(pc_trigger);
+            next_pc = 10'(pc_trigger);
         else if (pcr_triggered)
-            next_pc = 13'($signed(pc) + $signed(pcr_trigger));
+            next_pc = 10'($signed(pc) + $signed(pcr_trigger));
         else
             next_pc = pc + 1;
     end
 
     always_ff @( posedge clk or negedge rst_n )
     if (!rst_n)
-        pc <= 0;
+        pc <= -1;
     else
         pc <= next_pc;
 
@@ -111,7 +133,6 @@ module ifetch_fu #(
     always_comb begin
         squash_line = pc_triggered | pcr_triggered;
 
-        instr_group = instruction_mem[pc];
         for (i = 0; i < N; i++) begin
             instr_single = instr_group[((i + 1) * 16) - 1 -: 16];
             read_addr_busses[i] = instr_single[6:0];

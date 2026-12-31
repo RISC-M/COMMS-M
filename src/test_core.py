@@ -38,7 +38,7 @@ def read_instr_mem(machine_code_file: str | Path) -> list[int]:
         instr |= (byte_data[i + 4] | (byte_data[i + 5] << 8)) << 32
         instr |= (byte_data[i + 6] | (byte_data[i + 7] << 8)) << 48
         mem.append(instr)
-    len_pad = 8192 - len(mem)
+    len_pad = 1024 - len(mem)
     mem = mem + [0] * len_pad
     return mem
 
@@ -73,13 +73,18 @@ async def test_ifetch_fu(dut, test_params: tuple[Path, Path | None]):
 
     imem = read_instr_mem(machine_code_file)
 
-    dut.ifetch_fu_inst.instruction_mem.value = imem
+    dut.ifetch_fu_inst.instruction_mem_low_inst.mem.value = [
+        val & ((1 << 32) - 1) for val in imem
+    ]
+    dut.ifetch_fu_inst.instruction_mem_high_inst.mem.value = [val >> 32 for val in imem]
 
     dut.rst_n.value = 0
     for i in range(2):
         await dut.clk.rising_edge
     await ReadWrite()
     dut.rst_n.value = 1
+
+    dut.config_write_imem.value = 0
 
     for i in range(200):
         await dut.clk.rising_edge

@@ -1,43 +1,43 @@
 set top_sig_list {
     { signal core.clk }
     { signal core.rst_n}
-    { signal core.ifetch_fu_inst.pc[12:0] }
+    { signal core.ifetch_fu_inst.pc[9:0] }
 }
 
 set busses_sig_list {
     { comment "Bus 0" }
-    { signal core.busses[0][31:0] }
-    { signal core.raddr_busses[0][6:0] }
-    { signal core.waddr_busses[0][6:0] }
-    { signal core.condition_flags[0][1:0]}
+    { signal core.busses.busses[0][31:0] }
+    { signal core.raddr_busses.raddr_busses[0][6:0] }
+    { signal core.waddr_busses.waddr_busses[0][6:0] }
+    { signal core.condition_flags.condition_flags[0][1:0]}
     { comment "Bus 1" }
-    { signal core.busses[1][31:0] }
-    { signal core.raddr_busses[1][6:0] }
-    { signal core.waddr_busses[1][6:0] }
-    { signal core.condition_flags[1][1:0] }
+    { signal core.busses.busses[1][31:0] }
+    { signal core.raddr_busses.raddr_busses[1][6:0] }
+    { signal core.waddr_busses.waddr_busses[1][6:0] }
+    { signal core.condition_flags.condition_flags[1][1:0]}
     { comment "Bus 2" }
-    { signal core.busses[2][31:0] }
-    { signal core.raddr_busses[2][6:0] }
-    { signal core.waddr_busses[2][6:0] }
-    { signal core.condition_flags[2][1:0] }
+    { signal core.busses.busses[2][31:0] }
+    { signal core.raddr_busses.raddr_busses[2][6:0] }
+    { signal core.waddr_busses.waddr_busses[2][6:0] }
+    { signal core.condition_flags.condition_flags[2][1:0]}
     { comment "Bus 3" }
-    { signal core.busses[3][31:0] }
-    { signal core.raddr_busses[3][6:0] }
-    { signal core.waddr_busses[3][6:0] }
-    { signal core.condition_flags[3][1:0] }
+    { signal core.busses.busses[3][31:0] }
+    { signal core.raddr_busses.raddr_busses[3][6:0] }
+    { signal core.waddr_busses.waddr_busses[3][6:0] }
+    { signal core.condition_flags.condition_flags[3][1:0]}
     { comment "Global State" }
     { signal core.status_bus }
     { signal core.squash_line }
 }
 set register_sig_list {
-    { signal core.register_fu_inst.registers[0][31:0] }
-    { signal core.register_fu_inst.registers[1][31:0] }
-    { signal core.register_fu_inst.registers[2][31:0] }
-    { signal core.register_fu_inst.registers[3][31:0] }
-    { signal core.register_fu_inst.registers[4][31:0] }
-    { signal core.register_fu_inst.registers[5][31:0] }
-    { signal core.register_fu_inst.registers[6][31:0] }
-    { signal core.register_fu_inst.registers[7][31:0] }
+    { signal core.register_fu_inst.registers.registers[0][31:0] }
+    { signal core.register_fu_inst.registers.registers[1][31:0] }
+    { signal core.register_fu_inst.registers.registers[2][31:0] }
+    { signal core.register_fu_inst.registers.registers[3][31:0] }
+    { signal core.register_fu_inst.registers.registers[4][31:0] }
+    { signal core.register_fu_inst.registers.registers[5][31:0] }
+    { signal core.register_fu_inst.registers.registers[6][31:0] }
+    { signal core.register_fu_inst.registers.registers[7][31:0] }
 }
 
 

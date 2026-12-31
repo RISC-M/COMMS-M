@@ -3,12 +3,16 @@
 
 module core (
     input wire clk,
-    input wire rst_n
+    input wire rst_n,
+
+    input  wire  [31:0] config_write_data,
+    input  wire         config_write_imem,
+    input  wire         config_write_dmem
 );
     localparam WIDTH = 32;
     localparam ADDR_WIDTH = 7;
 
-    // Cross chip busses (data, read address, write address)
+    // Cross chip busses (data, read addresss, write address)
     logic [31:0]            busses          [0:3];
     logic [ADDR_WIDTH-1:0]  raddr_busses    [0:3];
     logic [ADDR_WIDTH-1:0]  waddr_busses    [0:3];
@@ -104,7 +108,10 @@ module core (
         .busses_valid({bus_0_writers_v[2], bus_1_writers_v[2]}),
         .read_addr_busses(raddr_busses),
         .write_addr_busses(waddr_busses),
-        .condition_flags(condition_flags)
+        .condition_flags(condition_flags),
+
+        .config_write_data(config_write_data),
+        .config_write_valid(config_write_imem)
     );
 
     
