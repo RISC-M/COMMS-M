@@ -1,3 +1,5 @@
+`timescale 1ps/1ps
+`default_nettype none
 module qspi_master #(
     parameter DUMMY_CYCLES = 2
 ) (

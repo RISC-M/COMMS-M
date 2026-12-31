@@ -1,3 +1,5 @@
+`timescale 1ps/1ps
+`default_nettype none
 module ff_cdc #(
     parameter STAGES = 2
 ) (

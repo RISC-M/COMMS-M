@@ -124,6 +124,11 @@ async def test_config_sm(dut, test_params: tuple[Path, Path | None]):
 
     cocotb.start_soon(qspi_slave(dut, payload))
 
+    dut.qspi_slave_interrupt.value = 1
+    for i in range(2):
+        await dut.clk.rising_edge
+    dut.qspi_slave_interrupt.value = 0
+
     for i in range(500):
         await dut.clk.rising_edge
 

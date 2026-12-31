@@ -4,8 +4,8 @@
  */
 
 `default_nettype none
-
-module tt_um_example (
+`timescale 1ps/1ps
+module tt_um_commsm (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
     input  wire [7:0] uio_in,   // IOs: Input path
@@ -15,13 +15,21 @@ module tt_um_example (
     input  wire       clk,      // clock
     input  wire       rst_n     // reset_n - low to reset
 );
+    logic qspi_data_out_en;
+    assign uio_oe[3:0] = {4{qspi_data_out_en}};
+    
+    toplevel toplevel_inst (
+        .clk(clk),
+        .ena(ena),
+        .rst_n(rst_n),
 
-  // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = ui_in + uio_in;  // Example: ou_out is the sum of ui_in and uio_in
-  assign uio_out = 0;
-  assign uio_oe  = 0;
+        .qspi_data_in(uio_in[3:0]),
+        .qspi_data_out(uio_out[3:0]),
+        .qspi_data_out_en(qspi_data_out_en),
 
-  // List all unused inputs to prevent warnings
-  wire _unused = &{ena, clk, rst_n, 1'b0};
+        .qspi_serial_clk(uo_out[0]),
+        .qspi_chip_select(uo_out[1]),
+        .qspi_slave_interrupt(ui_in[0])
+    );
 
 endmodule

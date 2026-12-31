@@ -1,3 +1,5 @@
+
+`timescale 1ps/1ps
 `default_nettype none
 module config_sm #(
 
@@ -11,7 +13,15 @@ module config_sm #(
     
     output logic        serial_clk,
     output logic        chip_select,
-    input  wire         s_int
+    input  wire         s_int,
+
+    output logic [31:0] config_write_data,
+    output logic        config_write_imem0,
+    output logic        config_write_imem1,
+    output logic        config_write_dmem0,
+    output logic        config_write_dmem1,
+
+    output logic        core_enable
 );
     typedef enum logic [2:0] { 
         IDLE     = 3'd0,
@@ -20,7 +30,8 @@ module config_sm #(
         PINS_C1  = 3'd3,
         INST_C2  = 3'd4,
         DATA_C2  = 3'd5,
-        PINS_C2  = 3'd6
+        PINS_C2  = 3'd6,
+        RUNNING  = 3'd7
     } config_state_t;
 
     config_state_t current_state, next_state;
@@ -35,6 +46,8 @@ module config_sm #(
     logic        read_started;
     logic        read_complete;
     logic        first_read_cycle;
+
+    logic [1:0]  byte_index;
 
     ff_cdc #(.STAGES(2)) interrupt_cdc_inst (
         .clk(clk),
@@ -54,7 +67,7 @@ module config_sm #(
         .serial_clk(serial_clk),
         .chip_select(chip_select),
         // need to determine how to forward this when not in config
-        .s_int_sync(0), 
+        .s_int_sync(s_int_sync), 
 
         .read_data(read_data),
         .read_valid(read_data_v),
@@ -65,8 +78,8 @@ module config_sm #(
         .write_acc(),
 
         .opcode(8'b11000011),
-        .initiate_read(),
-        .initiate_write()
+        .initiate_read(0),
+        .initiate_write(0)
     );
 
     always_comb begin : next_state_comb
@@ -96,7 +109,11 @@ module config_sm #(
         end
 
         PINS_C2 : begin
-            next_state = read_complete ? IDLE : PINS_C2;
+            next_state = read_complete ? RUNNING : PINS_C2;
+        end
+
+        RUNNING : begin
+            next_state = RUNNING;
         end
 
         default: begin
@@ -118,15 +135,18 @@ module config_sm #(
         read_data_counter <= 0;
         read_started <= 0;
         first_read_cycle <= 0;
+        byte_index <= 0;
     end
     else begin
         if (read_started & !read_complete) begin
-            read_data_counter <= read_data_counter - 1;
+            read_data_counter <= read_data_v ? read_data_counter - 1 : read_data_counter;
+            byte_index <= read_data_v ? byte_index + 1 : byte_index;
         end
         else if (read_started & read_complete) begin
             read_data_counter <= 0;
             read_started <= 0;
             first_read_cycle <= 0;
+            byte_index <= 0;
         end
         else if (!read_started) begin
             read_data_counter <= read_data_v ? {read_data_counter[7:0], read_data} : read_data_counter;
@@ -135,7 +155,19 @@ module config_sm #(
     end
 
     always_comb begin : read_complete_comb
-        read_complete = read_data_counter == 0;
+        read_complete = read_started & read_data_counter == 0;
+        core_enable = current_state == RUNNING;
+    end
+
+    always_ff @(posedge clk or negedge rst_n)
+    if (!rst_n) begin
+        
+    end
+    else begin
+        if (read_data_v)
+            config_write_data <= {config_write_data[23:0], read_data};
+
+        config_write_imem0 <= current_state == INST_C1 & &byte_index & read_data_v;
     end
 endmodule
 

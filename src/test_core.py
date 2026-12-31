@@ -85,6 +85,7 @@ async def test_ifetch_fu(dut, test_params: tuple[Path, Path | None]):
     dut.rst_n.value = 1
 
     dut.config_write_imem.value = 0
+    dut.enable.value = 1
 
     for i in range(200):
         await dut.clk.rising_edge

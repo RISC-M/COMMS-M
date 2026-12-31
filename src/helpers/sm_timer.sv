@@ -1,3 +1,5 @@
+`timescale 1ps/1ps
+`default_nettype none
 module sm_timer #(
     parameter TIMER_WIDTH = 16,
     parameter STATE_WIDTH = 2

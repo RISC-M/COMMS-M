@@ -29,7 +29,9 @@ module ifetch_fu #(
     output logic                  squash_line,
 
     input  wire  [WIDTH-1:0]      config_write_data,
-    input  wire                   config_write_valid
+    input  wire                   config_write_valid,
+
+    input  wire                   enable
 );
 
     logic [9:0] pc;
@@ -38,23 +40,26 @@ module ifetch_fu #(
     logic [WIDTH-1:0] pc_trigger;
     logic             pc_triggered;
 
+    logic             config_write_low;
+    logic [9:0]       config_write_addr;
+
     ram_1024x32_1P_simple instruction_mem_low_inst (
         .clk(clk),
         .rst_n(rst_n),
-        .ADDR(next_pc),
+        .ADDR(config_write_valid ? config_write_addr : next_pc),
         .REN(1),
         .RDATA(instr_group[31:0]),
-        .WEN(config_write_valid),
+        .WEN(config_write_valid & config_write_low),
         .WDATA(config_write_data)
     );
 
     ram_1024x32_1P_simple instruction_mem_high_inst (
         .clk(clk),
         .rst_n(rst_n),
-        .ADDR(next_pc),
+        .ADDR(config_write_valid ? config_write_addr : next_pc),
         .REN(1),
         .RDATA(instr_group[63:32]),
-        .WEN(config_write_valid),
+        .WEN(config_write_valid & !config_write_low),
         .WDATA(config_write_data)
     );
 
@@ -124,20 +129,34 @@ module ifetch_fu #(
     always_ff @( posedge clk or negedge rst_n )
     if (!rst_n)
         pc <= -1;
-    else
+    else if (enable)
         pc <= next_pc;
 
     int i;
     logic [63:0] instr_group;
     logic [15:0]  instr_single;
     always_comb begin
-        squash_line = pc_triggered | pcr_triggered;
+        squash_line = enable ? pc_triggered | pcr_triggered : 1;
 
         for (i = 0; i < N; i++) begin
             instr_single = instr_group[((i + 1) * 16) - 1 -: 16];
             read_addr_busses[i] = instr_single[6:0];
             write_addr_busses[i] = instr_single[13:7];
             condition_flags[i] = instr_single[15:14];
+        end
+    end
+
+    always_ff @(posedge clk or negedge rst_n)
+    if (!rst_n) begin
+        config_write_addr <= 0;
+        config_write_low <= 0;
+    end
+    else begin
+        if (config_write_valid) begin
+            if (config_write_low)
+                config_write_addr <= config_write_addr + 1;
+
+            config_write_low <= ~config_write_low;
         end
     end
 endmodule

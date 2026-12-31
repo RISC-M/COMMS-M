@@ -7,7 +7,9 @@ module core (
 
     input  wire  [31:0] config_write_data,
     input  wire         config_write_imem,
-    input  wire         config_write_dmem
+    input  wire         config_write_dmem,
+
+    input  wire         enable
 );
     localparam WIDTH = 32;
     localparam ADDR_WIDTH = 7;
@@ -111,7 +113,9 @@ module core (
         .condition_flags(condition_flags),
 
         .config_write_data(config_write_data),
-        .config_write_valid(config_write_imem)
+        .config_write_valid(config_write_imem),
+        
+        .enable(enable)
     );
 
     
