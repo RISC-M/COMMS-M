@@ -34,33 +34,61 @@ module ifetch_fu #(
     input  wire                   enable
 );
 
-    logic [9:0] pc;
-    logic [9:0] next_pc;
+    logic [8:0] pc;
+    logic [8:0] next_pc;
 
     logic [WIDTH-1:0] pc_trigger;
     logic             pc_triggered;
 
     logic             config_write_low;
-    logic [9:0]       config_write_addr;
+    logic [8:0]       config_write_addr;
 
-    ram_1024x32_1P_simple instruction_mem_low_inst (
-        .clk(clk),
-        .rst_n(rst_n),
-        .ADDR(config_write_valid ? config_write_addr : next_pc),
-        .REN(1),
-        .RDATA(instr_group[31:0]),
-        .WEN(config_write_valid & config_write_low),
-        .WDATA(config_write_data)
+    logic [WIDTH-1:0] pcr_trigger;
+    logic             pcr_triggered;
+
+    logic [63:0] instr_group;
+    logic [15:0]  instr_single;
+
+    RM_IHPSG13_1P_512x32_c2_bm_bist instruction_mem_low_inst (
+        .A_CLK(clk),
+        .A_MEN(1),
+        .A_WEN(config_write_valid & config_write_low),
+        .A_REN(1),
+        .A_ADDR(config_write_valid ? config_write_addr : next_pc),
+        .A_DIN(config_write_data),
+        .A_DLY(1),
+        .A_DOUT(instr_group[31:0]),
+        .A_BM({32{1'b1}}),
+
+        .A_BIST_DIN(32'b0),
+        .A_BIST_BM(32'b0),
+        .A_BIST_ADDR(9'b0),
+        .A_BIST_MEN(1'b0),
+        .A_BIST_REN(1'b0),
+        .A_BIST_WEN(1'b0),
+        .A_BIST_CLK(1'b0),
+        .A_BIST_EN(1'b0)
     );
 
-    ram_1024x32_1P_simple instruction_mem_high_inst (
-        .clk(clk),
-        .rst_n(rst_n),
-        .ADDR(config_write_valid ? config_write_addr : next_pc),
-        .REN(1),
-        .RDATA(instr_group[63:32]),
-        .WEN(config_write_valid & !config_write_low),
-        .WDATA(config_write_data)
+    RM_IHPSG13_1P_512x32_c2_bm_bist instruction_mem_high_inst (
+        .A_CLK(clk),
+        .A_MEN(1),
+        .A_WEN(config_write_valid & !config_write_low),
+        .A_REN(1),
+        .A_ADDR(config_write_valid ? config_write_addr : next_pc),
+        .A_DIN(config_write_data),
+        .A_DLY(1),
+        .A_DOUT(instr_group[63:32]),
+        .A_BM({32{1'b1}}),
+
+        .A_BIST_DIN(32'b0),
+        .A_BIST_BM(32'b0),
+        .A_BIST_ADDR(9'b0),
+        .A_BIST_MEN(1'b0),
+        .A_BIST_REN(1'b0),
+        .A_BIST_WEN(1'b0),
+        .A_BIST_CLK(1'b0),
+        .A_BIST_EN(1'b0)
     );
 
     in_port #(
@@ -80,8 +108,7 @@ module ifetch_fu #(
         .data_valid(pc_triggered)
     );
 
-    logic [WIDTH-1:0] pcr_trigger;
-    logic             pcr_triggered;
+    
     in_port #(
         .N(IN_N),
         .WIDTH(WIDTH),
@@ -119,9 +146,9 @@ module ifetch_fu #(
 
     always_comb begin
         if (pc_triggered)
-            next_pc = 10'(pc_trigger);
+            next_pc = 9'(pc_trigger);
         else if (pcr_triggered)
-            next_pc = 10'($signed(pc) + $signed(pcr_trigger));
+            next_pc = 9'($signed(pc) + $signed(pcr_trigger));
         else
             next_pc = pc + 1;
     end
@@ -133,8 +160,6 @@ module ifetch_fu #(
         pc <= next_pc;
 
     int i;
-    logic [63:0] instr_group;
-    logic [15:0]  instr_single;
     always_comb begin
         squash_line = enable ? pc_triggered | pcr_triggered : 1;
 
