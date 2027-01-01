@@ -19,3 +19,4 @@ __pycache__
 
 src/code/*.out
 src/code/*.mc
+src/combined.v
