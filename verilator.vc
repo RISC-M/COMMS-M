@@ -1,4 +1,5 @@
 -y ./src/
 -y ./src/helpers
+-y ./src/sim_mocks
 -y ./src/functional_unit
 -y ./src/functional_unit/port
