@@ -27,6 +27,7 @@ def generate_runner(
             "unique",
             "--x-assign",
             "unique",
+            "-DSIM",
         ],
         parameters=parameters if parameters else {},
     )
