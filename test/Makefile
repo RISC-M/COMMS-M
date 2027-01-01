@@ -47,3 +47,12 @@ COCOTB_TEST_MODULES = test
 
 # include cocotb's make rules to take care of the simulator setup
 include $(shell cocotb-config --makefiles)/Makefile.sim
+
+CONVERTED_V = $(addprefix $(SRC_DIR)/,combined.v)
+SV_SOURCES = $(shell find $(SRC_DIR) -name '*.sv')
+
+$(CONVERTED_V): $(SV_SOURCES)
+	mkdir -p $(dir $@)
+	sv2v $^ -w $@
+
+sim: $(CONVERTED_V)
