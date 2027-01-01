@@ -1,7 +1,8 @@
 `timescale 1ps/1ps
 `default_nettype none
 module qspi_master #(
-    parameter DUMMY_CYCLES = 2
+    parameter DUMMY_CYCLES = 2,
+    localparam OPCODE_WIDTH = 8
 ) (
     input wire clk,
     input wire rst_n,
@@ -20,13 +21,12 @@ module qspi_master #(
     input  wire  [7:0] write_data,
     input  wire        write_valid,
     input  wire        write_last,
-    output wire        write_acc,
 
     input  wire [OPCODE_WIDTH-1:0] opcode,
     input  wire                    initiate_read,
     input  wire                    initiate_write
 );
-    localparam OPCODE_WIDTH = 8;
+    
 
     typedef enum logic [2:0] { 
         IDLE    = 3'd0,

@@ -15,6 +15,14 @@ module tt_um_commsm (
     input  wire       clk,      // clock
     input  wire       rst_n     // reset_n - low to reset
 );
+
+    // Drive unused lines
+    assign uo_out[7:2] = 0;
+    assign uio_out[7:4] = 0;
+    assign uio_oe[7:4] = 1;
+    wire [6:0] _unused;
+    assign _unused = ui_in[7:1];
+
     logic qspi_data_out_en;
     assign uio_oe[3:0] = {4{qspi_data_out_en}};
     

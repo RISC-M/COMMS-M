@@ -27,6 +27,11 @@ module out_port #(
 );
     // Compute bus to output to
     logic [N-1:0] addr_match;
+
+    // Register data from FU
+    logic [WIDTH-1:0] data_reg;
+    logic             valid_reg;
+    
     int i;
     always_ff @(posedge clk or negedge rst_n)
     if (!rst_n)
@@ -38,9 +43,7 @@ module out_port #(
 
     assign data_read = |addr_match | !valid_reg;
 
-    // Register data from FU
-    logic [WIDTH-1:0] data_reg;
-    logic             valid_reg;
+    
 
     always_ff @(posedge clk or negedge rst_n)
     if (!rst_n)

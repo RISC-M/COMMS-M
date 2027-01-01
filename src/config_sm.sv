@@ -75,7 +75,6 @@ module config_sm #(
         .write_data(),
         .write_valid(),
         .write_last(),
-        .write_acc(),
 
         .opcode(8'b11000011),
         .initiate_read(0),
@@ -168,6 +167,9 @@ module config_sm #(
             config_write_data <= {config_write_data[23:0], read_data};
 
         config_write_imem0 <= current_state == INST_C1 & &byte_index & read_data_v;
+        config_write_imem1 <= current_state == INST_C2 & &byte_index & read_data_v;
+        config_write_dmem0 <= current_state == DATA_C1 & &byte_index & read_data_v;
+        config_write_dmem1 <= current_state == DATA_C2 & &byte_index & read_data_v;
     end
 endmodule
 
