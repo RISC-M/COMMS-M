@@ -49,6 +49,7 @@ module register_fu #(
         end
     end
 
+    (* keep *)
     logic [WIDTH-1:0] registers [0:REGISTER_COUNT-1];
 
     logic [WIDTH-1:0] data_in;
